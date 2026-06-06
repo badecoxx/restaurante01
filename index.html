@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Lions Burguer | Delivery</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#090909;
+color:white;
+}
+
+header{
+height:340px;
+
+background:
+linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.85)),
+url("https://i.imgur.com/REPLACE_BANNER.jpg");
+
+background-size:cover;
+background-position:center;
+
+display:flex;
+justify-content:center;
+align-items:center;
+text-align:center;
+}
+
+header h1{
+font-size:60px;
+color:#FFC107;
+}
+
+header p{
+margin-top:10px;
+}
+
+.area{
+
+max-width:1400px;
+
+margin:auto;
+
+padding:30px;
+
+display:grid;
+
+grid-template-columns:
+1fr 360px;
+
+gap:25px;
+
+}
+
+.grid{
+
+display:grid;
+
+grid-template-columns:
+repeat(auto-fill,minmax(260px,1fr));
+
+gap:20px;
+
+}
+
+.card{
+
+background:#111;
+
+border-radius:18px;
+
+overflow:hidden;
+
+}
+
+.card img{
+
+width:100%;
+
+height:220px;
+
+object-fit:cover;
+
+}
+
+.info{
+
+padding:18px;
+
+}
+
+.nome{
+
+font-size:22px;
+
+color:#FFC107;
+
+}
+
+.preco{
+
+font-size:20px;
+
+margin-top:10px;
+
+}
+
+.btn{
+
+width:100%;
+
+padding:12px;
+
+margin-top:12px;
+
+border:none;
+
+background:#FFC107;
+
+cursor:pointer;
+
+font-weight:bold;
+
+}
+
+aside{
+
+background:#111;
+
+padding:20px;
+
+border-radius:20px;
+
+position:sticky;
+
+top:20px;
+
+height:max-content;
+
+}
+
+input,
+select{
+
+width:100%;
+
+padding:12px;
+
+margin-top:10px;
+
+background:#222;
+
+color:white;
+
+border:none;
+
+border-radius:10px;
+
+}
+
+.item{
+
+display:flex;
+
+justify-content:space-between;
+
+margin:10px 0;
+
+}
+
+.total{
+
+margin-top:20px;
+
+font-size:24px;
+
+color:#FFC107;
+
+}
+
+.finalizar{
+
+margin-top:20px;
+
+padding:16px;
+
+width:100%;
+
+background:#25D366;
+
+border:none;
+
+font-size:18px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+}
+
+@media(max-width:900px){
+
+.area{
+
+grid-template-columns:1fr;
+
+}
+
+header h1{
+
+font-size:42px;
+
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<div>
+
+<h1>LIONS BURGUER</h1>
+
+<p>Delivery • Faça seu pedido</p>
+
+</div>
+
+</header>
+
+<div class="area">
+
+<section>
+
+<div class="grid" id="produtos"></div>
+
+</section>
+
+<aside>
+
+<h2>🛒 Pedido</h2>
+
+<div id="lista"></div>
+
+<div class="total">
+
+R$ <span id="total">0</span>
+
+</div>
+
+<input id="nome" placeholder="Seu nome">
+
+<input id="endereco" placeholder="Rua e número">
+
+<input id="bairro" placeholder="Bairro">
+
+<select id="pagamento">
+
+<option>PIX</option>
+
+<option>Dinheiro</option>
+
+<option>Cartão na entrega</option>
+
+</select>
+
+<button
+class="finalizar"
+onclick="finalizar()">
+
+ENVIAR PEDIDO
+
+</button>
+
+</aside>
+
+</div>
+
+<script>
+
+const WHATS=
+"5574981445983"
+
+const produtos=[
+
+["X Burguer",8],
+["X Bacon",9],
+["X Frango",9],
+["X Calabresa",9],
+["X Egg",9],
+["X Tudo",17],
+["X Lions",14],
+["Batata",15],
+["Açaí 400ml",14],
+["Açaí 500ml",16],
+["Coca 1L",8],
+["Suco",6]
+
+]
+
+const imagens=[
+
+"https://i.imgur.com/REPLACE1.jpg",
+"https://i.imgur.com/REPLACE2.jpg",
+"https://i.imgur.com/REPLACE3.jpg",
+"https://i.imgur.com/REPLACE4.jpg",
+"https://i.imgur.com/REPLACE5.jpg",
+"https://i.imgur.com/REPLACE6.jpg",
+"https://i.imgur.com/REPLACE7.jpg",
+"https://i.imgur.com/REPLACE8.jpg",
+"https://i.imgur.com/REPLACE9.jpg",
+"https://i.imgur.com/REPLACE10.jpg",
+"https://i.imgur.com/REPLACE11.jpg",
+"https://i.imgur.com/REPLACE12.jpg"
+
+]
+
+let carrinho=[]
+
+const tela=
+document.getElementById(
+"produtos"
+)
+
+produtos.forEach(
+(p,i)=>{
+
+tela.innerHTML+=`
+
+<div class="card">
+
+<img src="${imagens[i]}">
+
+<div class="info">
+
+<div class="nome">
+
+${p[0]}
+
+</div>
+
+<div class="preco">
+
+R$ ${p[1]}
+
+</div>
+
+<button
+class="btn"
+onclick="add(${i})">
+
+Adicionar
+
+</button>
+
+</div>
+
+</div>
+
+`
+
+}
+
+)
+
+function add(i){
+
+const item=
+carrinho.find(
+x=>x.nome===produtos[i][0]
+)
+
+if(item){
+
+item.qtd++
+
+}else{
+
+carrinho.push({
+
+nome:produtos[i][0],
+
+preco:produtos[i][1],
+
+qtd:1
+
+})
+
+}
+
+render()
+
+}
+
+function render(){
+
+let html=""
+let total=0
+
+carrinho.forEach(
+
+p=>{
+
+total+=
+p.preco*
+p.qtd
+
+html+=`
+
+<div class="item">
+
+<span>
+
+${p.qtd}x
+${p.nome}
+
+</span>
+
+<span>
+
+R$
+${p.preco*p.qtd}
+
+</span>
+
+</div>
+
+`
+
+}
+
+)
+
+lista.innerHTML=
+html
+
+document
+.getElementById(
+"total"
+)
+.innerText=
+total
+
+}
+
+function finalizar(){
+
+if(
+carrinho.length===0
+){
+
+alert(
+"Carrinho vazio"
+)
+
+return
+
+}
+
+const nome=
+document
+.getElementById(
+"nome"
+)
+.value
+
+const end=
+document
+.getElementById(
+"endereco"
+)
+.value
+
+if(
+!nome||
+!end
+){
+
+alert(
+"Preencha os dados"
+)
+
+return
+
+}
+
+let pedido=""
+
+let total=0
+
+carrinho.forEach(
+
+i=>{
+
+pedido+=
+`${i.qtd}x ${i.nome}\n`
+
+total+=
+i.preco*i.qtd
+
+}
+
+)
+
+const msg=
+
+`🍔 *NOVO PEDIDO*
+
+👤 ${nome}
+
+📍 ${end}
+
+🏠 ${
+bairro.value
+}
+
+💳 ${
+pagamento.value
+}
+
+────────
+
+${pedido}
+
+────────
+
+💰 Total:
+R$ ${total}
+
+`
+
+window.open(
+
+`https://wa.me/${WHATS}?text=${encodeURIComponent(msg)}`
